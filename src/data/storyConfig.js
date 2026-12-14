@@ -5,8 +5,8 @@
  */
 
 export const storyConfig = {
-  coupleNames: "Joseph & Ganga",
-  monogram: "J & G",
+  coupleNames: "Ganga & Joseph",
+  monogram: "G & J",
   coverPhoto: "/images/cover-photo.jpg",
 
   // Configure your official relationship start date (YYYY-MM-DDTHH:mm:ss)
@@ -78,7 +78,7 @@ export const storyConfig = {
     useCustomAudioFile: false,
     src: "/audio/cant-help-falling-in-love.mp3",
     title: "Can't Help Falling in Love",
-    subtitle: "Orchestral Piano, Strings & Harp",
-    defaultVolume: 0.88,
+    subtitle: "Bright Piano, Harp & Celesta",
+    defaultVolume: 0.65,
   },
 };
