@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", "Dancing Script", cursive;
+  --font-hand: "Dancing Script", cursive;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-cherry: #670626;
+  --color-cherry-deep: #450319;
+  --color-cherry-soft: #8A1E41;
+  --color-matcha: #BAD797;
+  --color-matcha-soft: #DCEAC9;
+  --color-matcha-milk: #F4F8EE;
+  --color-matcha-deep: #6E8F4B;
+  --color-ivory: #FCFDF9;
+}
+
+@layer base {
+  html {
+    background-color: #F4F8EE;
+    color: #670626;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #F4F8EE;
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(186, 215, 151, 0.42) 0%, transparent 46%),
+      radial-gradient(circle at 88% 24%, rgba(103, 6, 38, 0.08) 0%, transparent 42%),
+      radial-gradient(circle at 50% 82%, rgba(186, 215, 151, 0.35) 0%, transparent 52%);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #F4F8EE;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #BAD797, #670626);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #450319;
+  }
+}
+
+/* Lightweight film grain without blend-mode compositing stalls */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.35'/%3E%3C/svg%3E");
+  opacity: 0.025;
+}
+
+/* Zero-blur radial light leak overlays for smooth 60/120fps scrolling */
+.light-leak-warm {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(186, 215, 151, 0.36) 0%,
+    rgba(220, 234, 201, 0.18) 44%,
+    transparent 72%
+  );
+}
+
+.light-leak-rose {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(103, 6, 38, 0.14) 0%,
+    rgba(186, 215, 151, 0.14) 45%,
+    transparent 72%
+  );
+}
+
+/* Crisp Cherry & Matcha card surface (zero per-card backdrop-filter lag) */
+.glass-romantic {
+  background: linear-gradient(
+    145deg,
+    rgba(252, 253, 249, 0.96) 0%,
+    rgba(240, 247, 230, 0.92) 100%
+  );
+  border: 1px solid rgba(186, 215, 151, 0.72);
+  box-shadow:
+    0 16px 38px -18px rgba(103, 6, 38, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Translucent floating chrome (zero expensive backdrop-blur repaints) */
+.glass-floating {
+  background: rgba(252, 253, 249, 0.95);
+  border: 1px solid rgba(186, 215, 151, 0.85);
+  box-shadow: 0 12px 32px -12px rgba(103, 6, 38, 0.22);
+}
+
+.glass-dark {
+  background: rgba(69, 3, 25, 0.9);
+  border: 1px solid rgba(186, 215, 151, 0.36);
+  box-shadow: 0 22px 54px -18px rgba(34, 2, 12, 0.65);
+}
+
+/* Paper grain for love letter */
+.letter-paper {
+  background-color: #FCFDF9;
+  background-image:
+    linear-gradient(180deg, rgba(186, 215, 151, 0.08) 0%, rgba(103, 6, 38, 0.03) 100%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 31px,
+      rgba(103, 6, 38, 0.08) 32px
+    );
+}
+
+/* Pure GPU-composited floating animations */
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(0.4deg);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(var(--petal-sway, 26px), 50vh, 0) rotate(130deg);
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(calc(var(--petal-sway, 26px) * -0.4), 108vh, 0) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+.animate-petal-fall {
+  animation: petalFall var(--petal-duration, 13s) linear var(--petal-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes heartRise {
+  0% {
+    transform: translate3d(0, 8vh, 0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.68;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(0, -90vh, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+.animate-heart-rise {
+  animation: heartRise var(--heart-duration, 7.5s) ease-in-out var(--heart-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes twinkleDot {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale3d(0.85, 0.85, 1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale3d(1.2, 1.2, 1);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkleDot var(--twinkle-duration, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes heartbeatGlow {
+  0%, 100% {
+    transform: scale3d(1, 1, 1);
+  }
+  25% {
+    transform: scale3d(1.07, 1.07, 1);
+  }
+  50% {
+    transform: scale3d(1.01, 1.01, 1);
+  }
+  75% {
+    transform: scale3d(1.05, 1.05, 1);
+  }
+}
+
+.animate-heartbeat {
+  animation: heartbeatGlow 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Equalizer bars for music widget */
+@keyframes musicBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.music-bar-1 {
+  animation: musicBar 0.9s ease-in-out infinite;
+}
+.music-bar-2 {
+  animation: musicBar 0.65s ease-in-out 0.15s infinite;
+}
+.music-bar-3 {
+  animation: musicBar 1.05s ease-in-out 0.3s infinite;
+}
+.music-bar-4 {
+  animation: musicBar 0.75s ease-in-out 0.45s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-float,
+  .animate-petal-fall,
+  .animate-heart-rise,
+  .animate-twinkle,
+  .animate-heartbeat,
+  .music-bar-1,
+  .music-bar-2,
+  .music-bar-3,
+  .music-bar-4 {
+    animation: none;
+  }
+}
