@@ -79,6 +79,6 @@ export const storyConfig = {
     src: "/audio/cant-help-falling-in-love.mp3",
     title: "Can't Help Falling in Love",
     subtitle: "Bright Piano, Harp & Celesta",
-    defaultVolume: 0.65,
+    defaultVolume: 0.75,
   },
 };
