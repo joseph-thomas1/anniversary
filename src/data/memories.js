@@ -283,7 +283,7 @@ export const MEMORIES = [
   },
   {
     id: "memory-23",
-    title: "Chin on Hands, Softly Smiling",
+    title: "Chai Wala ",
     date: "20th November 2025",
     category: "favourite-picture",
     image: "/images/23-ganga-bear-tee-smile.jpg",
@@ -315,7 +315,7 @@ export const MEMORIES = [
   },
   {
     id: "memory-14",
-    title: "Our Movie Ticket Keepsake",
+    title: "Our Movie Ticket",
     date: "November 27 · 11:00 PM",
     location: "Screen 3 · Diamond H11 & H12",
     category: "little-things",
@@ -362,12 +362,12 @@ export const MEMORIES = [
 
   {
     id: "memory-26",
-    title: "No One Can Seperate Us",
+    title: "The Night I Came For You",
     date: "20th January 2026",
     category: "little-things",
     image: "/images/26-night-warmth-selfie.jpg",
     description:
-      "Nothing Can Stop Me From See You, I Come Whenever I Want Just To Hold You.",
+      "I came To See You, Just To Hold You Between My Hands.",
     animation: "glow",
     aspect: "portrait",
     objectPosition: "50% 35%",
@@ -539,7 +539,7 @@ export const MEMORIES = [
   },
   {
     id: "memory-11",
-    title: "My Favourite Picture of You",
+    title: "New Version Of You",
     date: "Our First Year",
     category: "favourite-picture",
     image: "/images/11-ganga-by-the-river.jpg",
