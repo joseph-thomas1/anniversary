@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Heart, MailOpen, RotateCcw, Sparkles } from "lucide-react";
+import { Heart, MailOpen, RotateCcw } from "lucide-react";
 import { storyConfig } from "../data/storyConfig";
 
 export function LoveLetterSection() {
-  const { loveLetter } = storyConfig;
+  const { loveLetter, coverPhoto, monogram, startDateDisplay } = storyConfig;
   // "sealed" -> "opening" -> "opened"
   const [stage, setStage] = useState("sealed");
   const [typedChars, setTypedChars] = useState(0);
@@ -14,7 +14,8 @@ export function LoveLetterSection() {
     return [
       loveLetter.salutation,
       ...loveLetter.paragraphs,
-      `${loveLetter.signOff}\n${loveLetter.signature}`,
+      loveLetter.signOff,
+      loveLetter.signature,
     ];
   }, [loveLetter]);
 
@@ -25,11 +26,11 @@ export function LoveLetterSection() {
     if (stage !== "opening") return;
     const timer = setTimeout(() => {
       setStage("opened");
-    }, 620);
+    }, 640);
     return () => clearTimeout(timer);
   }, [stage]);
 
-  // Snappy natural typewriter progression
+  // Smooth natural typewriter cadence
   useEffect(() => {
     if (stage !== "opened" || skipTyping) return;
     if (typedChars >= totalChars) return;
@@ -37,10 +38,10 @@ export function LoveLetterSection() {
     const lastChar = combinedText[typedChars - 1] || "";
     const delay =
       lastChar === "." || lastChar === "!" || lastChar === "?"
-        ? 95
+        ? 90
         : lastChar === "," || lastChar === "—"
-          ? 45
-          : 16;
+          ? 42
+          : 15;
 
     const timer = setTimeout(() => {
       setTypedChars((prev) => Math.min(totalChars, prev + 1));
@@ -63,6 +64,10 @@ export function LoveLetterSection() {
   })();
 
   const isTypingFinished = skipTyping || typedChars >= totalChars;
+  const firstParagraphText = displayedBlocks[1] || "";
+  const hasFirstPara = firstParagraphText.length > 0;
+  const dropCap = hasFirstPara ? firstParagraphText.charAt(0) : "";
+  const restOfFirstPara = hasFirstPara ? firstParagraphText.slice(1) : "";
 
   const handleOpenEnvelope = () => {
     if (stage !== "sealed") return;
@@ -87,25 +92,30 @@ export function LoveLetterSection() {
       id="letter"
       className="relative z-20 mx-auto max-w-4xl px-4 py-24 sm:px-8"
     >
-      {/* Heading */}
+      {/* Section Title */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.45 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.42 }}
         className="mb-12 text-center"
       >
-        <p className="mb-3 text-xs font-semibold tracking-[0.28em] text-[#5F803E] uppercase">
+        <p className="mb-3 text-[11px] font-semibold tracking-[0.3em] text-[#5F803E] uppercase">
           {loveLetter.eyebrow}
         </p>
         <h2 className="font-serif text-4xl font-normal text-[#670626] sm:text-5xl">
           {loveLetter.heading}
         </h2>
+        <div className="mx-auto mt-5 flex items-center justify-center gap-3">
+          <span className="h-px w-12 bg-[#BAD797]" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#670626]" />
+          <span className="h-px w-12 bg-[#BAD797]" />
+        </div>
       </motion.div>
 
       <AnimatePresence mode="wait">
         {stage !== "opened" ? (
-          /* Sealed / Opening Envelope Stage */
+          /* Sealed / Opening Heirloom Linen Envelope */
           <motion.div
             key="envelope-stage"
             initial={{ opacity: 0, y: 16 }}
@@ -113,9 +123,9 @@ export function LoveLetterSection() {
             viewport={{ once: true, amount: 0.2 }}
             exit={{
               opacity: 0,
-              y: -18,
-              scale: 0.97,
-              transition: { duration: 0.3 },
+              y: -16,
+              scale: 0.98,
+              transition: { duration: 0.28 },
             }}
             className="mx-auto max-w-xl"
             style={{ perspective: "1200px" }}
@@ -124,21 +134,28 @@ export function LoveLetterSection() {
               type="button"
               onClick={handleOpenEnvelope}
               disabled={stage === "opening"}
-              className="group relative block w-full cursor-pointer overflow-visible rounded-3xl border-2 border-[#BAD797] bg-gradient-to-br from-[#FCFDF9] via-[#F2F7EA] to-[#DCEAC9] p-10 text-center shadow-[0_24px_56px_-18px_rgba(103,6,38,0.22)] transition-transform duration-300 hover:-translate-y-1 sm:p-14"
+              aria-label={loveLetter.envelopePrompt}
+              className="group relative block w-full cursor-pointer overflow-visible rounded-sm border border-[#BAD797] bg-gradient-to-br from-[#FCFDF9] via-[#F2F7EB] to-[#E2EDD4] p-7 text-left shadow-[0_26px_60px_-20px_rgba(103,6,38,0.25)] transition-transform duration-300 hover:-translate-y-1 sm:p-11"
             >
-              {/* Inner letter peeking upward when opening */}
+              {/* Subtle inner frame */}
+              <span
+                className="pointer-events-none absolute inset-2.5 border border-[#670626]/12"
+                aria-hidden="true"
+              />
+
+              {/* Inner letter peeking upward on open */}
               <motion.div
                 initial={false}
                 animate={
                   stage === "opening"
-                    ? { y: -42, opacity: 1, scale: 1 }
-                    : { y: 8, opacity: 0, scale: 0.96 }
+                    ? { y: -44, opacity: 1 }
+                    : { y: 8, opacity: 0 }
                 }
                 transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-none absolute inset-x-8 top-4 z-10 rounded-t-xl border border-[#BAD797] bg-[#FCFDF9] py-6 shadow-md"
+                className="pointer-events-none absolute inset-x-7 top-4 z-10 border border-[#BAD797] bg-[#FCFDF9] px-6 py-5 text-center shadow-md"
                 aria-hidden="true"
               >
-                <p className="font-hand text-xl text-[#670626]">
+                <p className="font-letter text-sm font-medium tracking-wide text-[#670626]">
                   {loveLetter.salutation}
                 </p>
               </motion.div>
@@ -148,7 +165,7 @@ export function LoveLetterSection() {
                 initial={false}
                 animate={
                   stage === "opening"
-                    ? { rotateX: 165, opacity: 0.65 }
+                    ? { rotateX: 165, opacity: 0.55 }
                     : { rotateX: 0, opacity: 1 }
                 }
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -156,7 +173,7 @@ export function LoveLetterSection() {
                   transformOrigin: "top center",
                   transformStyle: "preserve-3d",
                 }}
-                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-1/2 overflow-hidden rounded-t-3xl"
+                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[52%] overflow-hidden"
                 aria-hidden="true"
               >
                 <svg
@@ -165,84 +182,149 @@ export function LoveLetterSection() {
                   preserveAspectRatio="none"
                 >
                   <path
-                    d="M0 0 L200 125 L400 0 Z"
+                    d="M0 0 L200 124 L400 0 Z"
                     fill="#EBF3DF"
                     stroke="#670626"
-                    strokeOpacity="0.28"
-                    strokeWidth="1.5"
+                    strokeOpacity="0.18"
+                    strokeWidth="1.2"
                   />
                 </svg>
               </motion.div>
 
-              {/* Envelope Bottom Fold Lines */}
+              {/* Diagonal fold creases */}
               <svg
-                className="pointer-events-none absolute inset-0 h-full w-full rounded-3xl opacity-30"
+                className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
                 viewBox="0 0 400 260"
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
                 <path
-                  d="M0 260 L150 130 M400 260 L250 130"
+                  d="M0 260 L155 128 M400 260 L245 128"
                   fill="none"
                   stroke="#670626"
-                  strokeWidth="1.2"
+                  strokeWidth="1"
                 />
               </svg>
 
-              {/* Cherry Wax Seal */}
-              <motion.div
-                animate={
-                  stage === "opening"
-                    ? { scale: 0.75, opacity: 0, rotate: -18 }
-                    : { scale: 1, opacity: 1, rotate: 0 }
-                }
-                transition={{ duration: 0.28 }}
-                className="relative z-30 mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#8A1E41] via-[#670626] to-[#450319] text-[#FCFDF9] shadow-[0_10px_25px_rgba(103,6,38,0.4)] ring-4 ring-[#BAD797]/75 transition-transform duration-300 group-hover:scale-108 group-hover:rotate-6"
-              >
-                <Heart className="h-8 w-8 fill-[#BAD797] text-[#FCFDF9]" />
-              </motion.div>
+              {/* Top Row: Return label + Postage Stamp */}
+              <div className="relative z-30 mb-8 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[9px] font-semibold tracking-[0.26em] text-[#5F803E] uppercase">
+                    Personal Dispatch · Vol. I
+                  </p>
+                  <p className="mt-1 font-letter text-xs text-[#670626]/75">
+                    From Joseph
+                  </p>
+                </div>
 
-              <p className="relative z-30 font-hand text-3xl text-[#670626]">
-                {storyConfig.coupleNames}
-              </p>
-              <p className="relative z-30 mt-3 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-[#5F803E] uppercase">
-                <MailOpen className="h-3.5 w-3.5 text-[#670626]" />
-                {stage === "opening"
-                  ? "Unfolding your letter..."
-                  : loveLetter.envelopePrompt}
-              </p>
+                {/* Perforated Vintage Matcha Stamp */}
+                <div className="relative flex flex-col items-center">
+                  <div className="flex h-16 w-14 flex-col items-center justify-center border border-dashed border-[#670626]/40 bg-[#FCFDF9] p-1 text-center shadow-xs">
+                    <div className="flex h-full w-full flex-col items-center justify-center border border-[#BAD797] bg-[#EAF3DF]/70">
+                      <Heart className="h-3.5 w-3.5 fill-[#670626] text-[#670626]" />
+                      <span className="mt-1 font-serif text-[9px] font-semibold tracking-wider text-[#670626]">
+                        DEC 19
+                      </span>
+                      <span className="text-[7px] tracking-[0.14em] text-[#5F803E]">
+                        2025
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Center Wax Seal embossed with Monogram */}
+              <div className="relative z-30 flex flex-col items-center text-center">
+                <motion.div
+                  animate={
+                    stage === "opening"
+                      ? { scale: 0.72, opacity: 0, rotate: -14 }
+                      : { scale: 1, opacity: 1, rotate: 0 }
+                  }
+                  transition={{ duration: 0.28 }}
+                  className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#BAD797]/70 bg-gradient-to-br from-[#8A1E41] via-[#670626] to-[#3B0215] shadow-[0_12px_28px_-6px_rgba(69,3,25,0.55)] ring-4 ring-[#670626]/12 transition-transform duration-300 group-hover:scale-106 group-hover:rotate-3"
+                >
+                  <span className="font-serif text-base font-semibold tracking-[0.12em] text-[#BAD797]">
+                    {monogram}
+                  </span>
+                </motion.div>
+
+                <p className="text-[10px] font-medium tracking-[0.28em] text-[#5F803E] uppercase">
+                  Addressed To
+                </p>
+                <p className="mt-1 font-serif text-3xl font-medium tracking-wide text-[#670626] sm:text-4xl">
+                  {storyConfig.coupleNames}
+                </p>
+
+                <div className="mt-5 inline-flex items-center gap-2 border-b border-[#670626]/30 pb-1 text-[11px] font-semibold tracking-[0.2em] text-[#670626] uppercase transition-colors group-hover:border-[#670626]">
+                  <MailOpen className="h-3.5 w-3.5 text-[#5F803E]" />
+                  <span>
+                    {stage === "opening"
+                      ? "Breaking the seal..."
+                      : loveLetter.envelopePrompt}
+                  </span>
+                </div>
+              </div>
             </button>
           </motion.div>
         ) : (
-          /* Opened Handwritten Letter Sheet */
+          /* Opened Heirloom Editorial Stationery Letter */
           <motion.div
             key="opened-letter"
-            initial={{ opacity: 0, y: 26, scale: 0.97 }}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="letter-paper relative mx-auto max-w-2xl rounded-2xl border-2 border-[#BAD797] p-7 shadow-[0_26px_64px_-18px_rgba(103,6,38,0.2)] sm:p-12"
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="letter-paper relative mx-auto max-w-2xl rounded-sm border border-[#BAD797] p-6 shadow-[0_28px_68px_-22px_rgba(103,6,38,0.24)] sm:p-12"
           >
-            {/* Header Bar */}
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[#BAD797]/65 pb-4">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.2em] text-[#5F803E] uppercase">
-                <Sparkles className="h-3.5 w-3.5 text-[#670626]" />
-                Handwritten Note
-              </span>
+            {/* Inner Double-Rule Stationery Frame */}
+            <div
+              className="pointer-events-none absolute inset-3 border border-[#670626]/12 sm:inset-4"
+              aria-hidden="true"
+            />
+            {/* Delicate Corner Ornaments */}
+            <span
+              className="pointer-events-none absolute top-3 left-3 h-4 w-4 border-t-2 border-l-2 border-[#670626]/55 sm:top-4 sm:left-4"
+              aria-hidden="true"
+            />
+            <span
+              className="pointer-events-none absolute top-3 right-3 h-4 w-4 border-t-2 border-r-2 border-[#670626]/55 sm:top-4 sm:right-4"
+              aria-hidden="true"
+            />
+            <span
+              className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-[#670626]/55 sm:bottom-4 sm:left-4"
+              aria-hidden="true"
+            />
+            <span
+              className="pointer-events-none absolute right-3 bottom-3 h-4 w-4 border-r-2 border-b-2 border-[#670626]/55 sm:right-4 sm:bottom-4"
+              aria-hidden="true"
+            />
+
+            {/* Letterhead Bar */}
+            <div className="relative z-10 mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#670626]/14 pb-5">
+              <div>
+                <p className="font-serif text-sm font-semibold tracking-[0.22em] text-[#670626] uppercase">
+                  {monogram}
+                </p>
+                <p className="mt-0.5 text-[10px] font-medium tracking-[0.22em] text-[#5F803E] uppercase">
+                  {startDateDisplay ? `Since ${startDateDisplay}` : "First Anniversary"}
+                </p>
+              </div>
+
               <div className="flex items-center gap-2">
                 {!isTypingFinished ? (
                   <button
                     type="button"
                     onClick={() => setSkipTyping(true)}
-                    className="cursor-pointer rounded-full border border-[#670626]/30 px-3 py-1 text-[11px] font-medium text-[#670626] transition-colors hover:bg-[#BAD797]/40"
+                    className="cursor-pointer border border-[#670626]/30 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#670626] uppercase transition-colors hover:bg-[#BAD797]/40"
                   >
-                    Read Full Letter
+                    Read All
                   </button>
                 ) : (
                   <>
                     <button
                       type="button"
                       onClick={handleReplayTyping}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#670626]/30 px-3 py-1 text-[11px] font-medium text-[#670626] transition-colors hover:bg-[#BAD797]/40"
+                      className="inline-flex cursor-pointer items-center gap-1.5 border border-[#670626]/28 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#670626] uppercase transition-colors hover:bg-[#BAD797]/35"
                     >
                       <RotateCcw className="h-3 w-3" />
                       Replay
@@ -250,38 +332,97 @@ export function LoveLetterSection() {
                     <button
                       type="button"
                       onClick={handleReSeal}
-                      className="cursor-pointer rounded-full border border-[#BAD797] bg-[#BAD797]/35 px-3 py-1 text-[11px] font-medium text-[#450319] transition-colors hover:bg-[#BAD797]/65"
+                      className="cursor-pointer border border-[#BAD797] bg-[#BAD797]/40 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#450319] uppercase transition-colors hover:bg-[#BAD797]/70"
                     >
-                      Fold Envelope
+                      Seal
                     </button>
                   </>
                 )}
               </div>
             </div>
 
-            {/* Letter Body */}
-            <div className="space-y-5 font-hand text-2xl leading-[1.65] text-[#670626] sm:text-[26px]">
-              <p className="text-[#450319]">{displayedBlocks[0]}</p>
+            {/* Letter Body — Crisp Non-Cursive Editorial Lora */}
+            <div className="relative z-10 font-letter text-[15.5px] leading-[1.92] text-[#450319] sm:text-[17px]">
+              {/* Salutation */}
+              <p className="mb-6 font-serif text-2xl font-medium tracking-wide text-[#670626] sm:text-[26px]">
+                {displayedBlocks[0]}
+              </p>
 
-              {loveLetter.paragraphs.map((_, idx) => {
-                const text = displayedBlocks[idx + 1];
-                if (!text) return null;
-                return <p key={idx}>{text}</p>;
-              })}
+              {/* Paragraphs with illuminated drop cap on Paragraph 1 */}
+              <div className="space-y-5 border-l border-[#BAD797]/80 pl-5 sm:pl-6">
+                {hasFirstPara && (
+                  <p>
+                    <span className="float-left mr-2.5 mt-1 font-serif text-5xl leading-[0.82] font-semibold text-[#670626]">
+                      {dropCap}
+                    </span>
+                    {restOfFirstPara}
+                  </p>
+                )}
 
-              {displayedBlocks[displayedBlocks.length - 1] && (
-                <div className="pt-4 text-right whitespace-pre-line text-[#450319]">
-                  {displayedBlocks[displayedBlocks.length - 1]}
-                  {!isTypingFinished && (
-                    <span className="ml-1 inline-block h-6 w-0.5 animate-pulse bg-[#670626] align-middle" />
+                {loveLetter.paragraphs.slice(1).map((_, idx) => {
+                  const text = displayedBlocks[idx + 2];
+                  if (!text) return null;
+                  return <p key={idx}>{text}</p>;
+                })}
+              </div>
+
+              {/* Typing cursor before signature block appears */}
+              {!isTypingFinished &&
+                !displayedBlocks[displayedBlocks.length - 2] &&
+                !displayedBlocks[displayedBlocks.length - 1] && (
+                  <span className="mt-4 inline-block h-5 w-[1.5px] animate-pulse bg-[#670626]" />
+                )}
+
+              {/* Closing Signature + Tucked Keepsake Mini-Photo */}
+              {(displayedBlocks[displayedBlocks.length - 2] ||
+                displayedBlocks[displayedBlocks.length - 1]) && (
+                <div className="mt-10 flex flex-col items-start justify-between gap-6 border-t border-[#670626]/12 pt-7 sm:flex-row sm:items-end">
+                  {/* Tucked mini polaroid keepsake */}
+                  {coverPhoto && isTypingFinished && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, rotate: -4 }}
+                      animate={{ opacity: 1, y: 0, rotate: -3 }}
+                      transition={{ duration: 0.45 }}
+                      className="flex items-center gap-3"
+                    >
+                      <div className="h-16 w-14 overflow-hidden border border-[#BAD797] bg-white p-1 pb-2.5 shadow-md">
+                        <img
+                          src={coverPhoto}
+                          alt={storyConfig.coupleNames}
+                          className="h-full w-full object-cover object-[50%_26%]"
+                        />
+                      </div>
+                      <div>
+                        <p className="text-[9px] font-semibold tracking-[0.22em] text-[#5F803E] uppercase">
+                          P.S.
+                        </p>
+                        <p className="mt-0.5 max-w-[170px] font-letter text-xs italic text-[#670626]/85">
+                          Every ordinary day with you feels like home.
+                        </p>
+                      </div>
+                    </motion.div>
                   )}
+
+                  {/* Signature block */}
+                  <div className="ml-auto text-right">
+                    <p className="font-letter text-sm italic text-[#5F803E]">
+                      {displayedBlocks[displayedBlocks.length - 2]}
+                    </p>
+                    <p className="mt-1.5 font-serif text-2xl font-semibold tracking-wide text-[#670626] sm:text-3xl">
+                      {displayedBlocks[displayedBlocks.length - 1]}
+                      {!isTypingFinished && (
+                        <span className="ml-1 inline-block h-5 w-[1.5px] animate-pulse bg-[#670626] align-middle" />
+                      )}
+                    </p>
+                    <div className="mt-3 flex items-center justify-end gap-2">
+                      <span className="h-px w-8 bg-[#BAD797]" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#670626] text-[8px] font-semibold tracking-widest text-[#BAD797]">
+                        {monogram.replace(/\s*&\s*/, "")}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               )}
-
-              {!isTypingFinished &&
-                !displayedBlocks[displayedBlocks.length - 1] && (
-                  <span className="inline-block h-6 w-0.5 animate-pulse bg-[#670626] align-middle" />
-                )}
             </div>
           </motion.div>
         )}

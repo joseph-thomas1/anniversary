@@ -8,13 +8,11 @@ import { LoveLetterSection } from "./components/LoveLetterSection";
 import { MusicPlayer } from "./components/MusicPlayer";
 import { Navbar } from "./components/Navbar";
 import { OpeningScreen } from "./components/OpeningScreen";
-import { SpecialChapters } from "./components/SpecialChapters";
 import { StoryPrelude } from "./components/StoryPrelude";
 import { TimelineSection } from "./components/TimelineSection";
 import {
   getMemoryCategories,
   MEMORIES,
-  memoryHasCategory,
   SPECIAL_CATEGORIES,
 } from "./data/memories";
 import { storyConfig } from "./data/storyConfig";
@@ -23,12 +21,11 @@ import { preloadAllImages } from "./utils/preloadImages";
 
 export function App() {
   const [hasEntered, setHasEntered] = useState(false);
-  const [activeCategory, setActiveCategory] = useState("all");
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
   const audio = useRomanticAudio();
 
-  // Only include memories that are enabled and whose category is enabled (if mapped)
+  // Only include enabled memories belonging to enabled categories (or unmapped)
   const enabledMemories = useMemo(() => {
     const enabledCategoryIds = new Set(
       SPECIAL_CATEGORIES.filter((c) => c.enabled).map((c) => c.id)
@@ -45,17 +42,9 @@ export function App() {
     });
   }, []);
 
-  const filteredTimelineMemories = useMemo(() => {
-    if (activeCategory === "all") return enabledMemories;
-    return enabledMemories.filter((m) => memoryHasCategory(m, activeCategory));
-  }, [enabledMemories, activeCategory]);
-
   // Preload & decode every photograph in the background as soon as the app opens
   useEffect(() => {
-    const urls = [
-      storyConfig.coverPhoto,
-      ...enabledMemories.map((m) => m.image),
-    ];
+    const urls = [storyConfig.coverPhoto, ...enabledMemories.map((m) => m.image)];
     return preloadAllImages(urls, 5);
   }, [enabledMemories]);
 
@@ -93,32 +82,19 @@ export function App() {
     [enabledMemories.length]
   );
 
-  const handleSelectCategory = useCallback((categoryId) => {
-    setActiveCategory(categoryId);
-    const el = document.getElementById("timeline");
-    if (el && categoryId !== "all") {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, []);
+  const handleCloseLightbox = useCallback(() => setLightboxIndex(null), []);
 
   return (
     <div className="relative min-h-screen bg-[#F4F8EE] text-[#670626]">
       <AnimatePresence mode="wait">
         {!hasEntered ? (
-          <OpeningScreen
-            key="opening"
-            onEnter={handleOpenStory}
-            isMuted={audio.isMuted}
-            isPlaying={audio.isPlaying}
-            onToggleMute={audio.toggleMute}
-            onTogglePlay={audio.togglePlay}
-          />
+          <OpeningScreen key="opening" onEnter={handleOpenStory} />
         ) : (
           <motion.div
             key="main-story"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
             className="relative"
           >
             <AmbientEffects />
@@ -128,16 +104,8 @@ export function App() {
               <StoryPrelude />
 
               <TimelineSection
-                memories={filteredTimelineMemories}
-                activeCategory={activeCategory}
-                onResetFilter={() => setActiveCategory("all")}
-                onOpenLightbox={handleOpenLightbox}
-              />
-
-              <SpecialChapters
                 memories={enabledMemories}
-                activeCategory={activeCategory}
-                onSelectCategory={handleSelectCategory}
+                onOpenLightbox={handleOpenLightbox}
               />
 
               <GallerySection
@@ -166,7 +134,7 @@ export function App() {
             <LightboxModal
               memories={enabledMemories}
               activeIndex={lightboxIndex}
-              onClose={() => setLightboxIndex(null)}
+              onClose={handleCloseLightbox}
               onNavigate={handleNavigateLightbox}
             />
           </motion.div>

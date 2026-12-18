@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Heart, RotateCw, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Heart, RotateCw } from "lucide-react";
 import { storyConfig } from "../data/storyConfig";
 
 const KEEPSAKE_DECK = [
@@ -34,13 +34,7 @@ const KEEPSAKE_DECK = [
   },
 ];
 
-export function OpeningScreen({
-  onEnter,
-  isMuted,
-  isPlaying,
-  onToggleMute,
-  onTogglePlay,
-}) {
+export function OpeningScreen({ onEnter }) {
   const { opening, coverPhoto, monogram, startDateDisplay } = storyConfig;
   const [deckIndex, setDeckIndex] = useState(0);
   const [isOpening, setIsOpening] = useState(false);
@@ -88,14 +82,6 @@ export function OpeningScreen({
     setTimeout(() => {
       onEnter();
     }, 360);
-  };
-
-  const handleSoundButton = () => {
-    if (!isPlaying && !isMuted && onTogglePlay) {
-      onTogglePlay();
-    } else {
-      onToggleMute();
-    }
   };
 
   return (
@@ -169,31 +155,6 @@ export function OpeningScreen({
             Vol. I · Since {startDateDisplay}
           </span>
         </div>
-
-        <button
-          type="button"
-          onClick={handleSoundButton}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#BAD797]/35 bg-[#3D0316]/70 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.16em] text-[#FCFDF9] uppercase transition-colors hover:border-[#BAD797] hover:bg-[#670626]"
-          aria-label={
-            isMuted
-              ? "Unmute background music"
-              : isPlaying
-                ? "Mute background music"
-                : "Preview romantic music"
-          }
-        >
-          {isMuted ? (
-            <>
-              <VolumeX className="h-3.5 w-3.5 text-[#BAD797]" />
-              <span>Sound Off</span>
-            </>
-          ) : (
-            <>
-              <Volume2 className="h-3.5 w-3.5 text-[#BAD797]" />
-              <span>{isPlaying ? "Playing" : "Sound Ready"}</span>
-            </>
-          )}
-        </button>
       </motion.header>
 
       {/* Main Editorial Two-Column Keepsake Composition */}

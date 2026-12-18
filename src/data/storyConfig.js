@@ -29,14 +29,6 @@ export const storyConfig = {
       "Every photograph holds a heartbeat, a quiet laugh, and a moment where time stood still for just the two of us.",
   },
 
-  chaptersSection: {
-    enabled: true,
-    eyebrow: "Milestones & Chapters",
-    title: "Special Moments in Our Story",
-    subtitle:
-      "Select any chapter to filter the memories, or scroll through our entire year side by side. Every chapter is optional and grows as we add our photos.",
-  },
-
   gallerySection: {
     enabled: true,
     eyebrow: "Keepsake Collection",

@@ -2,6 +2,7 @@
 
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-letter: "Lora", Georgia, serif;
   --font-script: "Great Vibes", "Dancing Script", cursive;
   --font-hand: "Dancing Script", cursive;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -101,17 +102,13 @@
   box-shadow: 0 22px 54px -18px rgba(34, 2, 12, 0.65);
 }
 
-/* Paper grain for love letter */
+/* Cotton linen stationery texture for love letter */
 .letter-paper {
   background-color: #FCFDF9;
   background-image:
-    linear-gradient(180deg, rgba(186, 215, 151, 0.08) 0%, rgba(103, 6, 38, 0.03) 100%),
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 31px,
-      rgba(103, 6, 38, 0.08) 32px
-    );
+    radial-gradient(ellipse at 10% 0%, rgba(186, 215, 151, 0.14) 0%, transparent 48%),
+    radial-gradient(ellipse at 92% 100%, rgba(103, 6, 38, 0.05) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(244, 248, 238, 0.55) 100%);
 }
 
 /* Pure GPU-composited floating animations */
